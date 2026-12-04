@@ -24,11 +24,12 @@ widgets_init() {
   BRAILLE[0]=' '
 }
 
-# grad_pick status -> array GR_CUR
+# grad_pick status -> array GR_CUR (0 aman, 1 waspada, 2 kritis, 3 netral/ungu)
 grad_pick() {
   case $1 in
     2) GR_CUR=("${GRAD_CRIT[@]}") ;;
     1) GR_CUR=("${GRAD_WARN[@]}") ;;
+    3) GR_CUR=("${GRAD_BRAND[@]}") ;;
     *) GR_CUR=("${GRAD_OK[@]}") ;;
   esac
 }
@@ -66,7 +67,7 @@ w_spark() {
 w_braille() {
   local w=$1 h=$2 sc=$3 n=${#GH[@]} i idx v r c a b base line maxlv g
   local lv
-  maxlv=$(( h * 4 )); g=${#GRAD_OK[@]}
+  maxlv=$(( h * 4 )); g=${#GRAD_BRAND[@]}
   for (( i = 0; i < 2 * w; i++ )); do
     idx=$(( n - 2 * w + i ))
     if (( idx < 0 )); then lv[i]=0; continue; fi
@@ -77,12 +78,12 @@ w_braille() {
   GR=()
   for (( r = 0; r < h; r++ )); do
     base=$(( (h - 1 - r) * 4 ))
-    line=${GRAD_OK[(h - 1 - r) * g / h]}
+    line=${GRAD_BRAND[(h - 1 - r) * g / h]}
     for (( c = 0; c < w; c++ )); do
       a=$(( lv[2 * c] - base )); b=$(( lv[2 * c + 1] - base ))
       (( a < 0 )) && a=0; (( a > 4 )) && a=4
       (( b < 0 )) && b=0; (( b > 4 )) && b=4
-      if (( r == h - 1 && a == 0 && b == 0 )); then line+="${C_TRK}⣀${GRAD_OK[0]}"
+      if (( r == h - 1 && a == 0 && b == 0 )); then line+="${C_TRK}⣀${GRAD_BRAND[0]}"
       else line+=${BRAILLE[BR_L[a] | BR_R[b]]}; fi
     done
     GR[r]=$line$R
@@ -104,7 +105,7 @@ w_equalizer() {
       v=${EQV[i]}
       e=$(( v * h * 8 / 10000 )); (( e < 1 )) && e=1
       k=$(( e - base )); (( k < 0 )) && k=0; (( k > 8 )) && k=8
-      if (( v >= 8500 )); then col=$C_RED; elif (( v >= 6000 )); then col=$C_PINK
+      if (( v >= 8500 )); then col=$C_RED; elif (( v >= 6000 )); then col=$C_WARN
       elif (( r * 2 < h )); then col=$C_L; else col=$C_P; fi
       ch=${BLK[k]}
       line+=$col
@@ -139,8 +140,7 @@ w_waffle() {
 
 # w_battery nilai_x100 mengisi(0/1) tick -> BT[0..3], lebar 28
 w_battery() {
-  local v=$1 w=24 st pos='' top bar
-  if (( v <= 2000 )); then st=2; elif (( v <= 4000 )); then st=1; else st=0; fi
+  local v=$1 w=24 st=${4:-0} pos='' top bar
   if (( $2 )); then pos=$(( ($3 / 2) % (w + 6) - 3 )); fi
   rep '─' "$w"; top=$RET
   w_bar "$v" "$w" "$st" "$pos"; bar=$RET
@@ -150,12 +150,13 @@ w_battery() {
   BT[3]="${C_BORDER}╰${top}╯$R"
 }
 
-# w_ecg lebar offset -> EC[0..2]
+# w_ecg lebar offset status -> EC[0..2]
 w_ecg() {
-  local w=$1 off=$2 i idx a='' b='' c='' col
+  local w=$1 off=$2 i idx a='' b='' c='' col g
+  grad_pick "${3:-0}"; g=${#GR_CUR[@]}
   for (( i = 0; i < w; i++ )); do
     idx=$(( (i + off) % ECG_P ))
-    if (( i * 3 < w )); then col=$C_D; elif (( i * 3 < w * 2 )); then col=$C_P; else col=$C_L; fi
+    col=${GR_CUR[i * g / w]}
     (( i == w - 1 )) && col=$C_W
     a+=$col${ECG0[idx]}; b+=$col${ECG1[idx]}; c+=$col${ECG2[idx]}
   done

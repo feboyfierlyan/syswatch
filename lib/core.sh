@@ -14,7 +14,8 @@ RESIZED=0
 TTY_SAVED=''
 TERM_ACTIVE=0
 
-# ---------- tema ungu-putih (mengikuti banner) ----------
+# ---------- tema ----------
+# Ungu-putih (mengikuti banner) untuk tampilan; hijau/kuning/merah khusus untuk status.
 theme_init() {
   local n=${SYSWATCH_COLORS:-}
   if [[ -z $n ]]; then
@@ -33,26 +34,29 @@ theme_init() {
     C_BORDER=$'\033[38;5;60m'
     C_TRK=$'\033[38;5;238m'
     C_PINK=$'\033[38;5;213m'
-    C_RED=$'\033[38;5;203m'
+    C_OK=$'\033[38;5;78m'      # hijau: aman
+    C_WARN=$'\033[38;5;221m'   # kuning: waspada
+    C_RED=$'\033[38;5;203m'    # merah: kritis
     BG_TRK=$'\033[48;5;236m'
     BG_HL=$'\033[48;5;93m'
-    GRAD_OK=($'\033[38;5;93m' $'\033[38;5;99m' $'\033[38;5;135m' $'\033[38;5;141m' $'\033[38;5;177m' $'\033[38;5;183m')
-    GRAD_WARN=($'\033[38;5;99m' $'\033[38;5;135m' $'\033[38;5;171m' $'\033[38;5;207m' $'\033[38;5;213m' $'\033[38;5;219m')
-    GRAD_CRIT=($'\033[38;5;161m' $'\033[38;5;162m' $'\033[38;5;198m' $'\033[38;5;197m' $'\033[38;5;203m' $'\033[38;5;210m')
+    GRAD_BRAND=($'\033[38;5;93m' $'\033[38;5;99m' $'\033[38;5;135m' $'\033[38;5;141m' $'\033[38;5;177m' $'\033[38;5;183m')
+    GRAD_OK=($'\033[38;5;29m' $'\033[38;5;35m' $'\033[38;5;41m' $'\033[38;5;77m' $'\033[38;5;78m' $'\033[38;5;114m')
+    GRAD_WARN=($'\033[38;5;172m' $'\033[38;5;178m' $'\033[38;5;214m' $'\033[38;5;220m' $'\033[38;5;221m' $'\033[38;5;227m')
+    GRAD_CRIT=($'\033[38;5;124m' $'\033[38;5;160m' $'\033[38;5;196m' $'\033[38;5;197m' $'\033[38;5;203m' $'\033[38;5;210m')
   else
     C_W=$'\033[97m'; C_L=$'\033[95m'; C_P=$'\033[35m'; C_D=$'\033[35m'
     C_DIM=$'\033[37m'; C_BORDER=$'\033[90m'; C_TRK=$'\033[90m'
-    C_PINK=$'\033[95m'; C_RED=$'\033[91m'
+    C_PINK=$'\033[95m'; C_OK=$'\033[92m'; C_WARN=$'\033[93m'; C_RED=$'\033[91m'
     BG_TRK=$'\033[100m'; BG_HL=$'\033[45m'
-    GRAD_OK=("$C_P" "$C_L"); GRAD_WARN=("$C_L"); GRAD_CRIT=("$C_RED")
+    GRAD_BRAND=("$C_P" "$C_L"); GRAD_OK=($'\033[32m' "$C_OK"); GRAD_WARN=($'\033[33m' "$C_WARN"); GRAD_CRIT=($'\033[31m' "$C_RED")
   fi
 }
 
 # status_of nilai ambang_waspada ambang_kritis -> ST (0 aman, 1 waspada, 2 kritis), C_ST
 status_of() {
   if (( $1 >= $3 )); then ST=2; C_ST=$C_RED
-  elif (( $1 >= $2 )); then ST=1; C_ST=$C_PINK
-  else ST=0; C_ST=$C_P; fi
+  elif (( $1 >= $2 )); then ST=1; C_ST=$C_WARN
+  else ST=0; C_ST=$C_OK; fi
 }
 
 # ---------- terminal ----------

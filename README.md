@@ -4,7 +4,7 @@ Pemantau kesehatan laptop yang interaktif di terminal, ditulis murni dengan shel
 Tugas Praktikum Sistem Operasi.
 
 Menampilkan CPU, memori, penyimpanan, baterai, info sistem, dan skor kesehatan,
-dengan tema ungu-putih dan animasi.
+dengan tema ungu-putih, warna status hijau/kuning/merah, dan animasi.
 
 ## Menjalankan
 
@@ -49,7 +49,7 @@ Ukuran terminal minimal 78x22. Banner besar muncul di dashboard kalau tinggi ter
 - Ikon baterai dengan kilau mengalir saat mengisi daya.
 - Garis detak (ECG) pada skor kesehatan: makin berat CPU, makin cepat.
 - Sorotan menu meluncur dan isi panel muncul baris demi baris.
-- Warna status: ungu aman, pink waspada, merah kritis.
+- Warna status: hijau aman, kuning waspada, merah kritis. Ungu-putih hanya untuk tampilan (banner, menu, grafik).
 
 ## Struktur
 

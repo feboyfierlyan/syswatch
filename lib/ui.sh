@@ -135,7 +135,7 @@ side_row() {
     else RET="   $C_DIM$lbl $C_BORDER$(( idx + 1 )) $R"; fi
   elif (( j == hlrow )); then RET="$BG_HL$SP_SIDE$R"
   elif (( j == IH - 2 )); then
-    if (( SCORE >= 80 )); then st=$C_P; lbl='Sehat'; elif (( SCORE >= 55 )); then st=$C_PINK; lbl='Waspada'; else st=$C_RED; lbl='Kritis'; fi
+    if (( SCORE >= 80 )); then st=$C_OK; lbl='Sehat'; elif (( SCORE >= 55 )); then st=$C_WARN; lbl='Waspada'; else st=$C_RED; lbl='Kritis'; fi
     printf -v lbl '%-3s %-10s' "$SCORE" "$lbl"
     RET=" ${st}♥ $C_W$lbl $R"
   else RET=$SP_SIDE; fi

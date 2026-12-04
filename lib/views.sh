@@ -17,7 +17,7 @@ hero() {
 }
 
 status_color() {
-  case $1 in 2) C_ST=$C_RED ;; 1) C_ST=$C_PINK ;; *) C_ST=$C_P ;; esac
+  case $1 in 2) C_ST=$C_RED ;; 1) C_ST=$C_WARN ;; *) C_ST=$C_OK ;; esac
 }
 
 # join_fit lebar bagian... -> RET: gabung dengan " · " selama masih muat ("~" jadi "°")
@@ -63,7 +63,7 @@ view_overview() {
   off=$(( ECG_OFF / 100 ))
   if (( ANIM && (off + IW - 15) % ECG_P >= 8 && (off + IW - 15) % ECG_P < 12 )); then heart="$BOLD${C_W}♥"; else heart="${C_ST}♥"; fi
   w_bignum $(( (D_SCORE + 50) / 100 )); rep ' ' $(( 12 - BN_W ))
-  w_ecg $(( IW - 15 )) "$off"
+  w_ecg $(( IW - 15 )) "$off" "$st"
   LINES[0]="${C_DIM}SKOR KESEHATAN   $heart $BOLD$C_ST$lbl$R"
   LINES[1]="$RET$BOLD$C_W${BN[0]}$R   ${EC[0]}"
   LINES[2]="$RET$BOLD$C_W${BN[1]}$R   ${EC[1]}"
@@ -91,6 +91,7 @@ view_overview() {
   fmt_uptime "$S_UPTIME"
   join_fit "$IW" "Aktif $RET" "${S_LOAD:+Beban $S_LOAD}" "${S_TEMP:+Suhu $S_TEMP~C}"
   LINES[14]="$C_DIM$RET"
+  if (( SCORE >= 80 )); then status_color 0; elif (( SCORE >= 55 )); then status_color 1; else status_color 2; fi
   LINES[15]="${C_ST}● $C_W${TIP:0:IW - 2}"
 }
 
@@ -145,8 +146,8 @@ view_mem() {
   hero 2 "$D_MEM" "$ST" 'MEMORI TERPAKAI' ''
   LINES[5]=''
   memrow 6 Terpakai "$S_MEM_USED" "$ST"
-  memrow 7 Cache "$S_MEM_CACHE" 0
-  memrow 8 Bebas "$S_MEM_FREE" 0
+  memrow 7 Cache "$S_MEM_CACHE" 3
+  memrow 8 Bebas "$S_MEM_FREE" 3
   if (( S_SWAP_TOTAL > 0 )); then
     printf -v r '%-10s' Swap
     status_of $(( S_SWAP_USED * 100 / S_SWAP_TOTAL )) 60 85
@@ -188,8 +189,8 @@ view_disk() {
   kv Kosong "$f"; LINES[7]+=$RET
   kv Total "$t"; LINES[8]+=$RET
   if (( ST == 2 )); then LINES[10]+="${C_RED}● Hampir penuh"
-  elif (( ST == 1 )); then LINES[10]+="${C_PINK}● Mulai penuh"
-  else LINES[10]+="${C_P}● Ruang aman"; fi
+  elif (( ST == 1 )); then LINES[10]+="${C_WARN}● Mulai penuh"
+  else LINES[10]+="${C_OK}● Ruang aman"; fi
   LINES[12]=''
   max=$(( VH - 13 ))
   for (( i = 1; i <= max; i++ )); do
@@ -228,7 +229,7 @@ view_bat() {
   esac
   if (( S_BAT <= 15 )); then st=2; elif (( S_BAT <= 30 )); then st=1; else st=0; fi
   status_color "$st"
-  w_battery "$D_BAT" $(( chg && ANIM )) "$TICK"
+  w_battery "$D_BAT" $(( chg && ANIM )) "$TICK" "$st"
   w_bignum $(( (D_BAT + 50) / 100 ))
   LINES[0]="${C_DIM}DAYA BATERAI"
   LINES[1]=''
@@ -253,8 +254,8 @@ view_bat() {
   fi
   LINES[13]=''
   if (( st == 2 )); then LINES[14]="${C_RED}● ${C_W}Baterai hampir habis, segera sambungkan charger."
-  elif [[ -n $S_BAT_HEALTH ]] && (( S_BAT_HEALTH < 80 )); then LINES[14]="${C_PINK}● ${C_W}Kapasitas baterai sudah menurun."
-  else LINES[14]="${C_P}● ${C_W}Baterai dalam kondisi baik."; fi
+  elif [[ -n $S_BAT_HEALTH ]] && (( S_BAT_HEALTH < 80 )); then LINES[14]="${C_WARN}● ${C_W}Kapasitas baterai sudah menurun."
+  else LINES[14]="${C_OK}● ${C_W}Baterai dalam kondisi baik."; fi
   LINES[15]=''
 }
 

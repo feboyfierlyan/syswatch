@@ -2,7 +2,7 @@
 # Syswatch (boy - fiki): pemantau kesehatan laptop interaktif di terminal.
 # Jalan di Linux, macOS, dan Windows (lewat WSL). Butuh bash 3.2 ke atas.
 
-SW_VERSION='0.2.1'
+SW_VERSION='0.3.0'
 SW_SRC=${BASH_SOURCE[0]}
 while [[ -L $SW_SRC ]]; do
   SW_LINK=$(readlink "$SW_SRC")
@@ -84,13 +84,14 @@ print_once() {
   data_load || { echo 'syswatch: gagal membaca data sistem' >&2; exit 1; }
   IW=60
   printf '%s\n' "$BOLD${C_W}syswatch$R ${C_L}boy · fiki$R  $C_DIM$S_HOST · $S_OS$R"
-  w_bar $(( S_CPU * 100 )) 30 0; printf '%-9s %s %3d%%  %s\n' CPU "$RET" "$S_CPU" "$S_CPU_MODEL"
+  status_of "$S_CPU" 70 90; w_bar $(( S_CPU * 100 )) 30 "$ST"; printf '%-9s %s %3d%%  %s\n' CPU "$RET" "$S_CPU" "$S_CPU_MODEL"
   fmt_mb "$S_MEM_USED"; u=$RET; fmt_mb "$S_MEM_TOTAL"; t=$RET
-  w_bar $(( S_MEM * 100 )) 30 0; printf '%-9s %s %3d%%  %s / %s\n' Memori "$RET" "$S_MEM" "$u" "$t"
+  status_of "$S_MEM" 75 90; w_bar $(( S_MEM * 100 )) 30 "$ST"; printf '%-9s %s %3d%%  %s / %s\n' Memori "$RET" "$S_MEM" "$u" "$t"
   fmt_mb $(( DK_USED0 / 1024 )); u=$RET; fmt_mb $(( DK_TOTAL0 / 1024 )); t=$RET
-  w_bar $(( DK_PCT0 * 100 )) 30 0; printf '%-9s %s %3d%%  %s / %s\n' Disk "$RET" "$DK_PCT0" "$u" "$t"
+  status_of "$DK_PCT0" 80 92; w_bar $(( DK_PCT0 * 100 )) 30 "$ST"; printf '%-9s %s %3d%%  %s / %s\n' Disk "$RET" "$DK_PCT0" "$u" "$t"
   if (( S_BAT_PRESENT )); then
-    w_bar $(( S_BAT * 100 )) 30 0; printf '%-9s %s %3d%%  %s\n' Baterai "$RET" "$S_BAT" "$S_BAT_STATE"
+    if (( S_BAT <= 15 )); then ST=2; elif (( S_BAT <= 30 )); then ST=1; else ST=0; fi
+    w_bar $(( S_BAT * 100 )) 30 "$ST"; printf '%-9s %s %3d%%  %s\n' Baterai "$RET" "$S_BAT" "$S_BAT_STATE"
   else printf '%-9s %s\n' Baterai 'tidak terdeteksi'; fi
   printf '%-9s %s/100  %s\n' Skor "$SCORE" "$TIP"
 }

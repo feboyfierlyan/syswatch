@@ -228,8 +228,9 @@ per baris panel.
 | Detak (ECG) | `w_ecg` | Pola garis yang digeser tiap frame, makin cepat saat CPU berat |
 | Angka besar | `w_bignum` | Tiap digit disusun dari 3 baris blok |
 
-Warna (`theme_init` di `lib/core.sh`): ungu = aman, pink = waspada, merah = kritis,
-ditentukan oleh `status_of`.
+Warna (`theme_init` di `lib/core.sh`): ungu-putih untuk tampilan (banner, menu, grafik),
+sedangkan status memakai hijau = aman, kuning = waspada, merah = kritis
+(ditentukan oleh `status_of`).
 
 ## 7. Skor kesehatan (`data_load` di `lib/ui.sh`)
 
