@@ -85,3 +85,4 @@ suhu di atas 75°C, kesehatan baterai di bawah 80%, dan baterai hampir habis.
 
 - Di macOS pemakaian per-core dan suhu tidak tersedia tanpa akses root, jadi diganti riwayat beban.
 - Uji cepat: `tests/smoke.sh`
+- Penjelasan lengkap cara kerja: [docs/CARA-KERJA.md](docs/CARA-KERJA.md)
