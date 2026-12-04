@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Syswatch (boy - fiki): pemantau kesehatan laptop interaktif di terminal.
+# Jalan di Linux, macOS, dan Windows (lewat WSL). Butuh bash 3.2 ke atas.
+
+SW_VERSION='0.2.0'
+SW_SRC=${BASH_SOURCE[0]}
+while [[ -L $SW_SRC ]]; do
+  SW_LINK=$(readlink "$SW_SRC")
+  case $SW_LINK in /*) SW_SRC=$SW_LINK ;; *) SW_SRC=$(dirname "$SW_SRC")/$SW_LINK ;; esac
+done
+SW_DIR=$(cd "$(dirname "$SW_SRC")" && pwd)
+
+ANIM=1; DEMO=0; ONCE=0; BOOT=1
+COMPAT=${SYSWATCH_COMPAT:-0}
+(( BASH_VERSINFO[0] < 4 )) && COMPAT=1
+
+usage() {
+  cat <<USAGE
+syswatch $SW_VERSION (boy - fiki)
+Pemantau kesehatan laptop interaktif: CPU, memori, penyimpanan, baterai.
+
+Pemakaian: syswatch [opsi]
+  --no-anim    matikan semua animasi (untuk terminal lambat)
+  --no-boot    lewati layar pembuka
+  --once       cetak ringkasan sekali lalu keluar (tanpa UI)
+  --demo       pakai data simulasi (untuk presentasi)
+  -v, --version
+  -h, --help
+
+Tombol: ↑/↓ atau j/k pilih menu · 1-6 lompat · a animasi on/off · q keluar
+USAGE
+}
+
+for arg in "$@"; do
+  case $arg in
+    --no-anim) ANIM=0 ;;
+    --no-boot) BOOT=0 ;;
+    --once) ONCE=1 ;;
+    --demo) DEMO=1 ;;
+    -v|--version) echo "syswatch $SW_VERSION"; exit 0 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "syswatch: opsi tidak dikenal: $arg" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+# Pastikan locale UTF-8 supaya pemotongan teks tidak membelah karakter.
+case ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} in
+  *[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*) ;;
+  *)
+    for SW_LOC in C.UTF-8 en_US.UTF-8; do
+      if locale -a 2>/dev/null | grep -qix "${SW_LOC/UTF-8/utf-\\?8}"; then export LC_ALL=$SW_LOC; break; fi
+    done ;;
+esac
+
+. "$SW_DIR/lib/core.sh"
+. "$SW_DIR/lib/banner.sh"
+. "$SW_DIR/lib/widgets.sh"
+. "$SW_DIR/lib/sampler/common.sh"
+. "$SW_DIR/lib/views.sh"
+. "$SW_DIR/lib/ui.sh"
+. "$SW_DIR/lib/boot.sh"
+
+if (( COMPAT )); then STEP=2; EASE=42; else STEP=1; EASE=24; fi
+FRAME_T=0.045
+MAIN_PID=$$
+SW_TMP=$(mktemp -d "${TMPDIR:-/tmp}/syswatch.XXXXXX") || { echo 'syswatch: gagal membuat folder sementara' >&2; exit 1; }
+DATA_FILE=$SW_TMP/data
+SAMPLER_PID=''
+
+cleanup() {
+  [[ -n $SAMPLER_PID ]] && kill "$SAMPLER_PID" 2>/dev/null
+  term_restore
+  [[ -d $SW_TMP ]] && rm -rf "$SW_TMP"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+theme_init
+sampler_defaults
+
+print_once() {
+  local u t
+  ( sampler_run ) || exit 1
+  data_load || { echo 'syswatch: gagal membaca data sistem' >&2; exit 1; }
+  IW=60
+  printf '%s\n' "$BOLD${C_W}syswatch$R ${C_L}boy · fiki$R  $C_DIM$S_HOST · $S_OS$R"
+  w_bar $(( S_CPU * 100 )) 30 0; printf '%-9s %s %3d%%  %s\n' CPU "$RET" "$S_CPU" "$S_CPU_MODEL"
+  fmt_mb "$S_MEM_USED"; u=$RET; fmt_mb "$S_MEM_TOTAL"; t=$RET
+  w_bar $(( S_MEM * 100 )) 30 0; printf '%-9s %s %3d%%  %s / %s\n' Memori "$RET" "$S_MEM" "$u" "$t"
+  fmt_mb $(( DK_USED0 / 1024 )); u=$RET; fmt_mb $(( DK_TOTAL0 / 1024 )); t=$RET
+  w_bar $(( DK_PCT0 * 100 )) 30 0; printf '%-9s %s %3d%%  %s / %s\n' Disk "$RET" "$DK_PCT0" "$u" "$t"
+  if (( S_BAT_PRESENT )); then
+    w_bar $(( S_BAT * 100 )) 30 0; printf '%-9s %s %3d%%  %s\n' Baterai "$RET" "$S_BAT" "$S_BAT_STATE"
+  else printf '%-9s %s\n' Baterai 'tidak terdeteksi'; fi
+  printf '%-9s %s/100  %s\n' Skor "$SCORE" "$TIP"
+}
+
+if (( ONCE )) || [[ ! -t 0 || ! -t 1 ]]; then
+  ONCE=1; print_once; exit 0
+fi
+
+banner_load
+widgets_init
+sampler_run &
+SAMPLER_PID=$!
+term_init
+(( BOOT && ANIM )) && boot_run
+main_loop
+exit 0
