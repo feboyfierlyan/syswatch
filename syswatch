@@ -2,7 +2,7 @@
 # Syswatch (boy - fiki): pemantau kesehatan laptop interaktif di terminal.
 # Jalan di Linux, macOS, dan Windows (lewat WSL). Butuh bash 3.2 ke atas.
 
-SW_VERSION='0.2.0'
+SW_VERSION='0.2.1'
 SW_SRC=${BASH_SOURCE[0]}
 while [[ -L $SW_SRC ]]; do
   SW_LINK=$(readlink "$SW_SRC")

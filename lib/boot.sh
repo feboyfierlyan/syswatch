@@ -19,7 +19,7 @@ boot_run() {
       ly=$(( by + BANNER_H + 2 ))
     else
       by=$(( (ROWS - n - 2) / 2 + 1 )); (( by < 1 )) && by=1
-      at "$by" $(( (COLS - 22) / 2 + 1 )); OUT+="$C_P◆ $BOLD${C_W}syswatch$R  ${C_L}boy · fiki$R"
+      at "$by" $(( (COLS - 22) / 2 + 1 )); OUT+="${C_P}◆ $BOLD${C_W}syswatch$R  ${C_L}boy · fiki$R"
       ly=$(( by + 2 ))
     fi
     lx=$(( (COLS - 50) / 2 + 1 )); (( lx < 1 )) && lx=1
@@ -34,11 +34,11 @@ boot_run() {
           4) if (( S_BAT_PRESENT )); then detail="$S_BAT%"; else detail='tidak ada'; fi ;;
           *) detail='siap' ;;
         esac
-        OUT+="$C_P✓ $C_W$lbl$C_DIM${detail:0:22}$R${ESC}[K"
+        OUT+="${C_P}✓ $C_W$lbl$C_DIM${detail:0:22}$R${ESC}[K"
       elif (( i == step )); then
         OUT+="$C_L${SPIN[(t / 2) % 10]} $BOLD$C_W$lbl$R${ESC}[K"
       else
-        OUT+="$C_TRK· $lbl$R${ESC}[K"
+        OUT+="${C_TRK}· $lbl$R${ESC}[K"
       fi
     done
     flush

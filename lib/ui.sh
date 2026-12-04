@@ -102,7 +102,7 @@ layout() {
 draw_title() {
   local t=${VIEW_TITLES[VIEW]} n
   n=$(( PW - 5 - ${#t} ))
-  at "$PY" "$PX"; OUT+="$C_BORDER╭─ $BOLD$C_W$t$R $C_BORDER${HR_PANEL:0:n}╮$R"
+  at "$PY" "$PX"; OUT+="${C_BORDER}╭─ $BOLD$C_W$t$R $C_BORDER${HR_PANEL:0:n}╮$R"
 }
 
 draw_chrome() {
@@ -110,15 +110,15 @@ draw_chrome() {
   OUT+="${ESC}[2J"
   if (( ! SHOW_BANNER )); then
     info="$S_HOST · $S_OS"; info=${info:0:TW - 34}
-    at "$Y0" "$X0"; OUT+=" $C_P◆ $BOLD${C_W}syswatch$R  ${C_L}boy · fiki$R"
+    at "$Y0" "$X0"; OUT+=" ${C_P}◆ $BOLD${C_W}syswatch$R  ${C_L}boy · fiki$R"
     at "$Y0" $(( X0 + TW - ${#info} - 1 )); OUT+="$C_DIM$info$R"
   fi
-  at "$PY" "$X0"; OUT+="$C_BORDER╭─ ${C_L}MENU $C_BORDER${HR_SIDE:0:SW - 9}╮$R"
-  at $(( PY + PH - 1 )) "$X0"; OUT+="$C_BORDER╰$HR_SIDE╯╰$HR_PANEL╯$R"
+  at "$PY" "$X0"; OUT+="${C_BORDER}╭─ ${C_L}MENU $C_BORDER${HR_SIDE:0:SW - 9}╮$R"
+  at $(( PY + PH - 1 )) "$X0"; OUT+="${C_BORDER}╰${HR_SIDE}╯╰${HR_PANEL}╯$R"
   if (( ANIM )); then a='on'; else a='off'; fi
   at $(( PY + PH )) "$X0"
-  OUT+=" $C_L↑↓$C_DIM pilih   ${C_L}1-6$C_DIM lompat   ${C_L}a$C_DIM animasi: $a   ${C_L}q$C_DIM keluar"
-  (( S_DEMO )) && OUT+="   $C_PINK● MODE DEMO (data simulasi)"
+  OUT+=" ${C_L}↑↓$C_DIM pilih   ${C_L}1-6$C_DIM lompat   ${C_L}a$C_DIM animasi: $a   ${C_L}q$C_DIM keluar"
+  (( S_DEMO )) && OUT+="   ${C_PINK}● MODE DEMO (data simulasi)"
   OUT+=$R
   draw_title
 }
@@ -137,7 +137,7 @@ side_row() {
   elif (( j == IH - 2 )); then
     if (( SCORE >= 80 )); then st=$C_P; lbl='Sehat'; elif (( SCORE >= 55 )); then st=$C_PINK; lbl='Waspada'; else st=$C_RED; lbl='Kritis'; fi
     printf -v lbl '%-3s %-10s' "$SCORE" "$lbl"
-    RET=" $st♥ $C_W$lbl $R"
+    RET=" ${st}♥ $C_W$lbl $R"
   else RET=$SP_SIDE; fi
 }
 
@@ -147,7 +147,7 @@ render() {
   if (( TOO_SMALL )); then
     if (( FULL )); then
       OUT+="${ESC}[2J"; at 1 1
-      OUT+="$C_P◆ ${C_W}syswatch$R  Terminal terlalu kecil (${COLS}x$ROWS). Perbesar minimal 78x22."
+      OUT+="${C_P}◆ ${C_W}syswatch$R  Terminal terlalu kecil (${COLS}x$ROWS). Perbesar minimal 78x22."
       FULL=0; flush
     fi
     return
@@ -165,12 +165,12 @@ render() {
     row=$(( PY + 1 + i ))
     side_row "$i"; s=$RET
     if (( FULL )) || [[ $s != "${PREV_S[i]}" ]]; then
-      at "$row" "$X0"; OUT+="$C_BORDER│$R$s$C_BORDER│$R"; PREV_S[i]=$s
+      at "$row" "$X0"; OUT+="${C_BORDER}│$R$s${C_BORDER}│$R"; PREV_S[i]=$s
     fi
     if (( i < vis && i >= PAD_TOP )); then l=${LINES[i - PAD_TOP]}; else l=''; fi
     if (( FULL )) || [[ $l != "${PREV_L[i]}" ]]; then
-      at "$row" "$PX"; OUT+="$C_BORDER│$R $l$R${ESC}[K"
-      at "$row" $(( PX + PW - 1 )); OUT+="$C_BORDER│$R"; PREV_L[i]=$l
+      at "$row" "$PX"; OUT+="${C_BORDER}│$R $l$R${ESC}[K"
+      at "$row" $(( PX + PW - 1 )); OUT+="${C_BORDER}│$R"; PREV_L[i]=$l
     fi
   done
   FULL=0; DIRTY=0

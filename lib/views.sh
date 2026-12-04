@@ -61,7 +61,7 @@ view_overview() {
   else st=2; lbl='Kritis'; fi
   status_color "$st"
   off=$(( ECG_OFF / 100 ))
-  if (( ANIM && (off + IW - 15) % ECG_P >= 8 && (off + IW - 15) % ECG_P < 12 )); then heart="$BOLD$C_W♥"; else heart="$C_ST♥"; fi
+  if (( ANIM && (off + IW - 15) % ECG_P >= 8 && (off + IW - 15) % ECG_P < 12 )); then heart="$BOLD${C_W}♥"; else heart="${C_ST}♥"; fi
   w_bignum $(( (D_SCORE + 50) / 100 )); rep ' ' $(( 12 - BN_W ))
   w_ecg $(( IW - 15 )) "$off"
   LINES[0]="${C_DIM}SKOR KESEHATAN   $heart $BOLD$C_ST$lbl$R"
@@ -91,7 +91,7 @@ view_overview() {
   fmt_uptime "$S_UPTIME"
   join_fit "$IW" "Aktif $RET" "${S_LOAD:+Beban $S_LOAD}" "${S_TEMP:+Suhu $S_TEMP~C}"
   LINES[14]="$C_DIM$RET"
-  LINES[15]="$C_ST● $C_W${TIP:0:IW - 2}"
+  LINES[15]="${C_ST}● $C_W${TIP:0:IW - 2}"
 }
 
 view_cpu() {
@@ -211,10 +211,10 @@ view_bat() {
   if (( ! S_BAT_PRESENT )); then
     for (( i = 0; i < VH; i++ )); do LINES[i]=''; done
     rep '─' 24
-    LINES[2]="$C_BORDER╭$RET╮"
-    LINES[3]="$C_BORDER│                        │█"
-    LINES[4]="$C_BORDER│                        │█"
-    LINES[5]="$C_BORDER╰$RET╯"
+    LINES[2]="${C_BORDER}╭${RET}╮"
+    LINES[3]="${C_BORDER}│                        │█"
+    LINES[4]="${C_BORDER}│                        │█"
+    LINES[5]="${C_BORDER}╰${RET}╯"
     LINES[7]="$BOLD${C_W}Baterai tidak terdeteksi"
     LINES[8]="${C_DIM}Perangkat ini memakai listrik langsung (desktop/VM),"
     LINES[9]="${C_DIM}atau sistem tidak membuka info baterai."

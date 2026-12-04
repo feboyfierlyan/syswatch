@@ -41,7 +41,7 @@ w_bar() {
   e=$(( v * w * 8 / 10000 )); full=$(( e / 8 )); part=$(( e % 8 ))
   s=$BG_TRK
   for (( i = 0; i < full; i++ )); do
-    if [[ -n ${4:-} ]] && (( i >= $4 && i < $4 + 3 )); then s+="$C_W█"
+    if [[ -n ${4:-} ]] && (( i >= $4 && i < $4 + 3 )); then s+="${C_W}█"
     else s+="${GR_CUR[i * g / w]}█"; fi
   done
   if (( part > 0 )); then s+="${GR_CUR[full * g / w]}${PART[part]}"; full=$(( full + 1 )); fi
@@ -54,7 +54,7 @@ w_spark() {
   local w=$1 n=${#GH[@]} i idx v s=''
   for (( i = 0; i < w; i++ )); do
     idx=$(( n - w + i ))
-    if (( idx < 0 )); then s+="$C_TRK▁"; continue; fi
+    if (( idx < 0 )); then s+="${C_TRK}▁"; continue; fi
     v=${GH[idx]}; (( v > 100 )) && v=100
     if (( i == w - 1 )); then s+=$C_W; elif (( i >= w - 4 )); then s+=$C_L; else s+=$C_P; fi
     s+=${BLK[1 + v * 7 / 100]}
@@ -82,7 +82,7 @@ w_braille() {
       a=$(( lv[2 * c] - base )); b=$(( lv[2 * c + 1] - base ))
       (( a < 0 )) && a=0; (( a > 4 )) && a=4
       (( b < 0 )) && b=0; (( b > 4 )) && b=4
-      if (( r == h - 1 && a == 0 && b == 0 )); then line+="$C_TRK⣀${GRAD_OK[0]}"
+      if (( r == h - 1 && a == 0 && b == 0 )); then line+="${C_TRK}⣀${GRAD_OK[0]}"
       else line+=${BRAILLE[BR_L[a] | BR_R[b]]}; fi
     done
     GR[r]=$line$R
@@ -130,8 +130,8 @@ w_waffle() {
     for (( c = 0; c < 10; c++ )); do
       idx=$(( r * 10 + c ))
       if (( idx < filled - 1 )); then line+="${GR_CUR[r * g / 10]}■ "
-      elif (( idx == filled - 1 )); then line+="$C_W■ "
-      else line+="$C_TRK■ "; fi
+      elif (( idx == filled - 1 )); then line+="${C_W}■ "
+      else line+="${C_TRK}■ "; fi
     done
     WF[r]=$line$R
   done
@@ -144,10 +144,10 @@ w_battery() {
   if (( $2 )); then pos=$(( ($3 / 2) % (w + 6) - 3 )); fi
   rep '─' "$w"; top=$RET
   w_bar "$v" "$w" "$st" "$pos"; bar=$RET
-  BT[0]="$C_BORDER╭$top╮$R"
-  BT[1]="$C_BORDER│$bar$C_BORDER│█$R"
-  BT[2]="$C_BORDER│$bar$C_BORDER│█$R"
-  BT[3]="$C_BORDER╰$top╯$R"
+  BT[0]="${C_BORDER}╭${top}╮$R"
+  BT[1]="${C_BORDER}│$bar${C_BORDER}│█$R"
+  BT[2]="${C_BORDER}│$bar${C_BORDER}│█$R"
+  BT[3]="${C_BORDER}╰${top}╯$R"
 }
 
 # w_ecg lebar offset -> EC[0..2]
