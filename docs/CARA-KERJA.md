@@ -249,7 +249,47 @@ Contoh: disk 94% dan memori 75% → penalti 19 + 4 = 23 → skor 77 (Waspada).
 Saran yang ditampilkan diambil dari komponen dengan penalti terbesar.
 Skor 80 ke atas = Sehat, 55 ke atas = Waspada, di bawah itu = Kritis.
 
-## 8. Kompatibilitas
+## 8. Pemantau latar (`lib/monitor.sh`)
+
+`syswatch monitor start` menjalankan `syswatch monitor run` dengan `nohup … &`, jadi
+prosesnya tetap hidup setelah terminal ditutup (ini yang disebut daemon sederhana).
+
+- PID-nya disimpan di `~/.syswatch/monitor.pid`. `monitor stop` membaca file itu lalu
+  mengirim sinyal dengan `kill`. `kill -0 PID` dipakai untuk mengecek proses masih hidup
+  tanpa mematikannya.
+- `mon_run` mengulang: ambil data (memakai sampler yang sama dengan dashboard), cek
+  dengan `mon_check`, lalu `sleep`.
+- CPU harus tinggi 6 kali berturut-turut (sekitar 30 detik) baru dianggap masalah,
+  supaya lonjakan sesaat tidak memicu peringatan.
+- `mon_alert` menyimpan waktu peringatan terakhir tiap jenis. Peringatan yang sama
+  tidak dikirim lagi sebelum masa jeda habis.
+- `mon_notify` memilih cara notifikasi sesuai OS: `osascript` (macOS), `notify-send`
+  (Linux), atau PowerShell (WSL), dan selalu menulis ke `alerts.log`.
+
+## 9. Tanya AI (`lib/ai.sh`)
+
+Alurnya:
+
+```
+ketik + Enter → ai_send → proses latar: ai_request → curl ke API
+                                              │
+              ai_poll (tiap frame) ◀── file jawaban
+```
+
+1. `ai_key` menangani tombol saat menu ini terbuka: huruf masuk ke `AI_INPUT`,
+   Backspace menghapus, Enter mengirim. Hanya panah yang memindah menu.
+2. `ai_context` menyusun teks kondisi laptop dari variabel `S_*` ditambah proses
+   terberat dari `ps`.
+3. `ai_request` menyusun JSON (`json_esc` meng-escape tanda kutip dan baris baru),
+   lalu mengirimnya dengan `curl`. API key ditulis ke file konfigurasi curl sementara,
+   bukan di argumen, supaya tidak terlihat di daftar proses.
+4. `ai_extract` (awk) mengambil isi `"content"` dari JSON balasan dan mengubah escape
+   seperti `\n` dan `\uXXXX` menjadi teks biasa.
+5. Permintaan berjalan di proses latar, sama seperti sampler, supaya layar tidak macet
+   selama menunggu. `ai_poll` mengecek tiap frame apakah file jawaban sudah ada.
+6. `wrap_text` memotong jawaban per kata supaya pas dengan lebar panel.
+
+## 10. Kompatibilitas
 
 - **bash 3.2 (macOS):** `read -t` tidak menerima pecahan detik, jadi tombol dibaca
   dengan `dd` dan batas waktu diatur lewat `stty min 0 time 1` (0,1 detik). Mode ini
@@ -259,7 +299,7 @@ Skor 80 ke atas = Sehat, 55 ke atas = Waspada, di bawah itu = Kritis.
 - **Tanpa subshell di loop gambar:** fungsi mengembalikan hasil lewat variabel global
   `RET`, bukan `$(...)`, karena membuat proses baru ratusan kali per detik itu lambat.
 
-## 9. Pertanyaan yang mungkin muncul
+## 11. Pertanyaan yang mungkin muncul
 
 **Apakah ini membaca sensor langsung?**
 Tidak. Kernel yang membaca hardware. Syswatch membaca data yang disediakan kernel di
@@ -279,7 +319,16 @@ dua bacaan.
 `trap` menjalankan `cleanup`: sampler dimatikan, terminal dipulihkan, file sementara
 dihapus.
 
+**Bagaimana aplikasinya bisa tetap jalan setelah terminal ditutup?**
+`nohup` membuat proses mengabaikan sinyal `SIGHUP` yang dikirim saat terminal ditutup,
+dan `&` menjalankannya di latar. PID disimpan ke file supaya bisa dihentikan nanti.
+
+**AI-nya tahu kondisi laptop dari mana?**
+Tiap pertanyaan dikirim bersama ringkasan data yang sudah dibaca sampler. AI tidak
+mengakses laptop; ia hanya membaca teks yang dikirim Syswatch.
+
 **Konsep Sistem Operasi apa yang dipakai?**
 Proses dan proses latar, PID, sinyal (`trap`, `kill`), komunikasi antarproses lewat
 file, filesystem virtual (`/proc`, `/sys`), manajemen memori (RAM, cache, swap),
-penjadwalan CPU (waktu user/system/idle, load average), dan pengendalian terminal (TTY).
+penjadwalan CPU (waktu user/system/idle, load average), pengendalian terminal (TTY),
+dan daemon (`nohup`, file PID).

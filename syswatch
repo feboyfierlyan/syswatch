@@ -2,7 +2,7 @@
 # Syswatch (boy - fiki): pemantau kesehatan laptop interaktif di terminal.
 # Jalan di Linux, macOS, dan Windows (lewat WSL). Butuh bash 3.2 ke atas.
 
-SW_VERSION='0.3.0'
+SW_VERSION='0.4.0'
 SW_SRC=${BASH_SOURCE[0]}
 while [[ -L $SW_SRC ]]; do
   SW_LINK=$(readlink "$SW_SRC")
@@ -10,7 +10,7 @@ while [[ -L $SW_SRC ]]; do
 done
 SW_DIR=$(cd "$(dirname "$SW_SRC")" && pwd)
 
-ANIM=1; DEMO=0; ONCE=0; BOOT=1
+ANIM=1; DEMO=${SYSWATCH_DEMO:-0}; ONCE=0; BOOT=1
 COMPAT=${SYSWATCH_COMPAT:-0}
 (( BASH_VERSINFO[0] < 4 )) && COMPAT=1
 
@@ -27,12 +27,28 @@ Pemakaian: syswatch [opsi]
   -v, --version
   -h, --help
 
-Tombol: ↑/↓ atau j/k pilih menu · 1-6 lompat · a animasi on/off · q keluar
+Pemantau latar (notifikasi saat ada masalah, walau dashboard ditutup):
+  syswatch monitor start | stop | status | test | log
+
+Tanya AI (menu 7, atau langsung dari terminal). Isi SYSWATCH_AI_KEY dulu, lihat README:
+  syswatch ask "kenapa laptopku lambat?"
+
+Tombol: ↑/↓ atau j/k pilih menu · 1-7 lompat · a animasi on/off · q keluar
 USAGE
 }
 
-for arg in "$@"; do
+if [[ ${1:-} == monitor ]]; then
+  . "$SW_DIR/lib/sampler/common.sh"
+  . "$SW_DIR/lib/monitor.sh"
+  mon_main "${2:-}"
+  exit $?
+fi
+
+ASK=0; ASK_Q=''
+while (( $# > 0 )); do
+  arg=$1; shift
   case $arg in
+    ask) ASK=1; ASK_Q=$*; break ;;
     --no-anim) ANIM=0 ;;
     --no-boot) BOOT=0 ;;
     --once) ONCE=1 ;;
@@ -59,6 +75,8 @@ esac
 . "$SW_DIR/lib/views.sh"
 . "$SW_DIR/lib/ui.sh"
 . "$SW_DIR/lib/boot.sh"
+. "$SW_DIR/lib/monitor.sh"
+. "$SW_DIR/lib/ai.sh"
 
 if (( COMPAT )); then STEP=2; EASE=42; else STEP=1; EASE=24; fi
 FRAME_T=0.045
@@ -69,6 +87,7 @@ SAMPLER_PID=''
 
 cleanup() {
   [[ -n $SAMPLER_PID ]] && kill "$SAMPLER_PID" 2>/dev/null
+  [[ -n ${AI_PID:-} ]] && kill "$AI_PID" 2>/dev/null
   term_restore
   [[ -d $SW_TMP ]] && rm -rf "$SW_TMP"
 }
@@ -96,12 +115,21 @@ print_once() {
   printf '%-9s %s/100  %s\n' Skor "$SCORE" "$TIP"
 }
 
+if (( ASK )); then
+  [[ -n $ASK_Q ]] || { echo 'Pemakaian: syswatch ask "pertanyaan"' >&2; exit 2; }
+  ( ONCE=1; sampler_run ) || exit 1
+  data_load || { echo 'syswatch: gagal membaca data sistem' >&2; exit 1; }
+  ai_ask "$ASK_Q"
+  exit $?
+fi
+
 if (( ONCE )) || [[ ! -t 0 || ! -t 1 ]]; then
   ONCE=1; print_once; exit 0
 fi
 
 banner_load
 widgets_init
+ai_config
 sampler_run &
 SAMPLER_PID=$!
 term_init

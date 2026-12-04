@@ -26,7 +26,7 @@ Ukuran terminal minimal 78x22. Banner besar muncul di dashboard kalau tinggi ter
 | Tombol | Fungsi |
 | --- | --- |
 | `↑` `↓` atau `j` `k` | pindah menu, tampilan langsung berganti |
-| `1` sampai `6` | lompat ke menu |
+| `1` sampai `7` | lompat ke menu |
 | `a` | animasi on/off |
 | `q` | keluar |
 
@@ -38,6 +38,74 @@ Ukuran terminal minimal 78x22. Banner besar muncul di dashboard kalau tinggi ter
 | `--no-boot` | lewati layar pembuka |
 | `--once` | cetak ringkasan sekali, tanpa UI |
 | `--demo` | data simulasi, untuk presentasi |
+
+## Pemantau latar (notifikasi)
+
+Proses kecil yang terus berjalan walau dashboard ditutup. Kalau ada masalah, muncul
+notifikasi sistem dan dicatat ke `~/.syswatch/alerts.log`.
+
+```bash
+./syswatch monitor start    # nyalakan
+./syswatch monitor status   # status + 5 peringatan terakhir
+./syswatch monitor test     # kirim notifikasi uji
+./syswatch monitor log      # semua peringatan
+./syswatch monitor stop     # matikan
+```
+
+| Peringatan | Muncul saat | Ubah batas dengan |
+| --- | --- | --- |
+| CPU bekerja berat | CPU 90% ke atas selama ~30 detik | `SYSWATCH_CPU_MAX` |
+| Memori hampir penuh | memori 90% ke atas | `SYSWATCH_MEM_MAX` |
+| Penyimpanan hampir penuh | salah satu disk 92% ke atas | `SYSWATCH_DISK_MAX` |
+| Suhu tinggi | 85°C ke atas | `SYSWATCH_TEMP_MAX` |
+| Baterai hampir habis | 15% ke bawah dan tidak dicas | `SYSWATCH_BAT_MIN` |
+
+- Peringatan yang sama baru diulang setelah 15 menit (`SYSWATCH_COOLDOWN`, dalam detik).
+- Notifikasi: Notification Center di macOS, `notify-send` di Linux, balon Windows di WSL.
+  Kalau tidak ada yang tersedia, peringatan hanya masuk log.
+- Pemantau tidak otomatis menyala saat laptop dinyalakan ulang.
+
+## Tanya AI
+
+Menu ke-7. Ketik pertanyaan di kotak bawah lalu Enter. Pertanyaan dikirim ke AI bersama
+data laptop saat itu (OS, CPU, memori, disk, baterai, suhu, skor kesehatan, dan nama
+proses terberat), jadi jawabannya sesuai kondisi laptopmu.
+
+Bisa juga langsung dari terminal:
+
+```bash
+./syswatch ask "kenapa laptopku lambat?"
+```
+
+Butuh `curl` dan API key. Bawaan memakai Gemini (key gratis dari Google AI Studio):
+
+```bash
+export SYSWATCH_AI_KEY="key-kamu"
+./syswatch
+```
+
+Supaya tidak perlu `export` tiap kali, simpan di `~/.syswatch/config`:
+
+```
+SYSWATCH_AI_KEY=key-kamu
+```
+
+Layanan lain yang memakai format OpenAI (chat completions) juga bisa:
+
+| Variabel | Isi | Bawaan |
+| --- | --- | --- |
+| `SYSWATCH_AI_KEY` | API key | kosong |
+| `SYSWATCH_AI_URL` | alamat endpoint chat completions | endpoint Gemini |
+| `SYSWATCH_AI_MODEL` | nama model | `gemini-3.8-flash` |
+
+Contoh Ollama lokal (tanpa key, tanpa internet):
+
+```bash
+export SYSWATCH_AI_URL="http://localhost:11434/v1/chat/completions"
+export SYSWATCH_AI_MODEL="llama3.2"
+```
+
+Catatan: data laptop di atas dikirim ke penyedia AI yang kamu pilih. Jangan simpan API key di repo.
 
 ## Animasi
 
@@ -61,6 +129,8 @@ lib/widgets.sh        bar, sparkline, braille, equalizer, waffle, baterai, ECG, 
 lib/views.sh          isi tiap menu
 lib/ui.sh             tata letak, menu, skor kesehatan, loop render
 lib/boot.sh           layar pembuka
+lib/monitor.sh        pemantau latar + notifikasi
+lib/ai.sh             menu Tanya AI: kirim pertanyaan + data laptop ke API
 lib/sampler/common.sh proses latar pengambil data
 lib/sampler/linux.sh  Linux dan WSL (/proc, /sys)
 lib/sampler/macos.sh  macOS (sysctl, vm_stat, top, pmset)

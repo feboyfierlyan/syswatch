@@ -88,18 +88,31 @@ term_restore() {
 at() { OUT+="${ESC}[$1;$2H"; }
 flush() { printf '%s' "$OUT"; OUT=''; }
 
-# read_key: tunggu satu frame, isi KEY (up/down/quit/anim/1..9/any/'')
+# read_key [teks]: tunggu satu frame, isi KEY (up/down/quit/anim/1..9/any/'') dan
+# KEY_RAW (karakter mentah). Dengan argumen 1 (mode mengetik), beberapa karakter
+# sekaligus ikut diambil supaya ketikan cepat tidak tertinggal.
+KEY_RAW=''; KEY_PENDING=''
 read_key() {
-  local k='' rest=''
-  if (( COMPAT )); then
-    k=$(dd bs=8 count=1 2>/dev/null)
+  local k='' rest='' c i
+  if [[ -n $KEY_PENDING ]]; then k=$KEY_PENDING; KEY_PENDING=''
+  elif (( COMPAT )); then
+    # "x" di akhir menjaga Enter (baris baru) tidak terbuang oleh $(...)
+    k=$(dd bs=64 count=1 2>/dev/null; echo x); k=${k%x}
   else
-    IFS= read -rsn1 -t "$FRAME_T" k
+    if IFS= read -rsn1 -t "$FRAME_T" k; then [[ -z $k ]] && k=$'\n'; fi
     if [[ $k == "$ESC" ]]; then
       IFS= read -rsn2 -t 0.02 rest
       k+=$rest
+    elif [[ ${1:-0} == 1 && -n $k && $k != $'\n' ]]; then
+      for (( i = 0; i < 64; i++ )); do
+        IFS= read -rsn1 -t 0.002 c || break
+        if [[ -z $c ]]; then KEY_PENDING=$'\n'; break; fi
+        if [[ $c == "$ESC" ]]; then IFS= read -rsn2 -t 0.02 rest; KEY_PENDING=$c$rest; break; fi
+        k+=$c
+      done
     fi
   fi
+  KEY_RAW=$k
   case $k in
     '') KEY='' ;;
     "$ESC[A"*|"$ESC"OA*|k|K|w|W) KEY=up ;;

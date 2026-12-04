@@ -115,12 +115,20 @@ draw_chrome() {
   fi
   at "$PY" "$X0"; OUT+="${C_BORDER}╭─ ${C_L}MENU $C_BORDER${HR_SIDE:0:SW - 9}╮$R"
   at $(( PY + PH - 1 )) "$X0"; OUT+="${C_BORDER}╰${HR_SIDE}╯╰${HR_PANEL}╯$R"
-  if (( ANIM )); then a='on'; else a='off'; fi
-  at $(( PY + PH )) "$X0"
-  OUT+=" ${C_L}↑↓$C_DIM pilih   ${C_L}1-6$C_DIM lompat   ${C_L}a$C_DIM animasi: $a   ${C_L}q$C_DIM keluar"
-  (( S_DEMO )) && OUT+="   ${C_PINK}● MODE DEMO (data simulasi)"
-  OUT+=$R
   draw_title
+}
+
+draw_footer() {
+  local a
+  if (( ANIM )); then a='on'; else a='off'; fi
+  at $(( PY + PH )) "$X0"; OUT+="${ESC}[2K"
+  if (( VIEW == AI_VIEW )); then
+    OUT+=" ${C_L}Enter$C_DIM kirim   ${C_L}Esc$C_DIM hapus   ${C_L}↑↓$C_DIM pindah menu"
+  else
+    OUT+=" ${C_L}↑↓$C_DIM pilih   ${C_L}1-7$C_DIM lompat   ${C_L}a$C_DIM animasi: $a   ${C_L}q$C_DIM keluar"
+  fi
+  (( S_DEMO )) && OUT+="   ${C_PINK}● DEMO (data simulasi)"
+  OUT+=$R
 }
 
 # side_row j -> RET (isi baris sidebar, lebar pas SW-2)
@@ -152,8 +160,8 @@ render() {
     fi
     return
   fi
-  if (( FULL )); then draw_chrome; SH_CLEAN=1; TITLE_DIRTY=0; fi
-  if (( TITLE_DIRTY )); then draw_title; TITLE_DIRTY=0; fi
+  if (( FULL )); then draw_chrome; draw_footer; SH_CLEAN=1; TITLE_DIRTY=0; fi
+  if (( TITLE_DIRTY )); then draw_title; draw_footer; TITLE_DIRTY=0; fi
   if (( SHOW_BANNER )) && { [[ -n $SH_POS ]] || (( SH_CLEAN )); }; then
     banner_draw "$Y0" $(( (COLS - BANNER_W) / 2 + 1 )) "$SH_POS"; SH_CLEAN=0
     at $(( Y0 + 9 )) $(( (COLS - BANNER_W) / 2 + 28 ))
@@ -181,7 +189,12 @@ main_loop() {
   layout
   data_load
   while :; do
-    read_key
+    if (( VIEW == AI_VIEW )); then
+      # Di menu Tanya AI semua huruf dan angka masuk ke kotak input; hanya panah yang pindah menu.
+      read_key 1
+      if ai_key "$KEY_RAW"; then KEY=''; fi
+      ai_poll
+    else read_key; fi
     case $KEY in
       up) set_view $(( (VIEW + VIEW_COUNT - 1) % VIEW_COUNT )) ;;
       down) set_view $(( (VIEW + 1) % VIEW_COUNT )) ;;

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Isi panel kanan. Tiap view mengisi array LINES[0..VH-1].
 
-VIEW_NAMES=(Ringkasan CPU Memori Penyimpanan Baterai Sistem)
-VIEW_TITLES=('RINGKASAN' 'CPU' 'MEMORI' 'PENYIMPANAN' 'BATERAI' 'SISTEM')
-VIEW_COUNT=6
+VIEW_NAMES=(Ringkasan CPU Memori Penyimpanan Baterai Sistem 'Tanya AI')
+VIEW_TITLES=('RINGKASAN' 'CPU' 'MEMORI' 'PENYIMPANAN' 'BATERAI' 'SISTEM' 'TANYA AI')
+VIEW_COUNT=7
+AI_VIEW=6
 
 # hero baris nilai_x100 status judul detail : angka besar + bar
 hero() {
@@ -280,6 +281,10 @@ view_sys() {
   LINES[13]=''
   fmt_uptime "$S_UPTIME"; kv Aktif "$RET"; LINES[14]=$RET
   kv Terminal "${COLS}x$ROWS"; LINES[15]=$RET
+  if (( TICK % 40 == 0 )) || [[ -z ${V_MON:-} ]]; then
+    if mon_pid; then V_MON="${C_OK}berjalan$C_DIM (PID $RET)"; else V_MON="${C_DIM}mati  ·  nyalakan: syswatch monitor start"; fi
+  fi
+  kv Pemantau "$V_MON"; LINES[16]=$RET
 }
 
 view_render() {
@@ -287,6 +292,6 @@ view_render() {
   for (( i = 0; i < VH; i++ )); do LINES[i]=''; done
   case $VIEW in
     0) view_overview ;; 1) view_cpu ;; 2) view_mem ;;
-    3) view_disk ;; 4) view_bat ;; 5) view_sys ;;
+    3) view_disk ;; 4) view_bat ;; 5) view_sys ;; 6) view_ai ;;
   esac
 }
